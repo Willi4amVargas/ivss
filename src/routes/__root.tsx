@@ -11,6 +11,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { MainLayout } from '#/layouts/MainLayout'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -47,7 +48,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <MainLayout>{children}</MainLayout>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

@@ -9,6 +9,14 @@ enum EnumPropertiesToBeSearched {
   Exclusion = 'Exclusion',
 }
 
+enum EnumPropertiesToBeSearchedLinearization {
+  Title = 'Title',
+  FullySpecifiedName = 'FullySpecifiedName',
+  Definition = 'Definition',
+  Exclusion = 'Exclusion',
+  IndexTerm = 'IndexTerm',
+}
+
 enum EnumReleaseId {
   '2026-01' = '2026-01',
   '2025-01' = '2025-01',
@@ -21,15 +29,26 @@ enum EnumReleaseId {
   'v2018' = '2018',
 }
 
-export interface IEntitySearchParams {
-  q: string
-  subtreesFilter?: string
-  chapterFilter?: string
+export interface ISearchParams {
+  q?: string
+  subtreesFilter?: string[]
+  chapterFilter?: string[]
   useFlexisearch?: boolean
   flatResults?: boolean
   propertiesToBeSearched?: EnumPropertiesToBeSearched[]
   releaseId?: EnumReleaseId
   highlightingEnabled?: boolean
+}
+
+export interface ISearchParamsLinearization extends Omit<
+  ISearchParams,
+  'propertiesToBeSearched'
+> {
+  linearizationname?: string
+  subtreeFilterUsesFoundationDescendants?: boolean
+  includeKeywordResult?: boolean
+  medicalCodingMode?: boolean
+  propertiesToBeSearched?: EnumPropertiesToBeSearchedLinearization[]
 }
 
 interface ISimplePropertyValue {
@@ -56,7 +75,7 @@ export interface ISimpleEntity {
   important: boolean
 }
 
-interface IEntitySearchResult {
+export interface ISearchResult {
   destinationEntities: ISimpleEntity[]
   error: boolean
   errorMessage?: string
@@ -76,7 +95,7 @@ interface ITerm {
   label: ILanguageSpecificText
 }
 
-interface IFoundationEntity {
+export interface IFoundationEntity {
   title: ILanguageSpecificText
   definition: ILanguageSpecificText
   longDefinition: ILanguageSpecificText
@@ -87,11 +106,32 @@ interface IFoundationEntity {
   synonym: ITerm[]
 }
 
+export interface ILinearizationEntity {
+  code?: string
+  title: ILanguageSpecificText
+  definition: ILanguageSpecificText
+  longDefinition: ILanguageSpecificText
+  fullySpecifiedName: ILanguageSpecificText
+  diagnosticCriteria: ILanguageSpecificText
+  source?: string
+  child?: string[]
+  parent?: string[]
+  ancestor?: string[]
+}
+
 export class ICDService {
+  private options: RequestInit
   private constructor(
     private APIVersion: string,
     private AcceptLanguage: string,
-  ) {}
+  ) {
+    this.options = {
+      headers: {
+        'Accept-Language': this.AcceptLanguage,
+        'API-Version': this.APIVersion,
+      },
+    }
+  }
 
   public static createICDService = (
     APIVersion: string,
@@ -100,17 +140,21 @@ export class ICDService {
     return new ICDService(APIVersion, AcceptLanguage)
   }
 
-  entitySearch = async (
-    params: IEntitySearchParams,
-  ): Promise<IEntitySearchResult> => {
-    const url = new URL('/icd/entity/search', import.meta.env.VITE_ICD_API_URL)
-
-    const options = {
-      headers: {
-        'API-Version': this.APIVersion,
-        'Accept-Language': this.AcceptLanguage,
-      },
+  entitySearchFoundation = async (
+    params: ISearchParams,
+  ): Promise<ISearchResult> => {
+    if (!params.q) {
+      return {
+        destinationEntities: [],
+        error: true,
+        errorMessage: 'Not value are passed to search',
+        resultChopped: false,
+        wordSuggestionsChopped: false,
+        guessType: 1,
+        uniqueSearchId: '',
+      }
     }
+    const url = new URL('/icd/entity/search', import.meta.env.VITE_ICD_API_URL)
 
     const useFlexisearch = params.useFlexisearch || false
     const flatResults = params.flatResults || false
@@ -119,10 +163,10 @@ export class ICDService {
 
     url.searchParams.append('q', params.q)
     if (params.subtreesFilter)
-      url.searchParams.append('subtreesFilter', params.subtreesFilter)
+      url.searchParams.append('subtreesFilter', params.subtreesFilter.join(','))
 
     if (params.chapterFilter)
-      url.searchParams.append('chapterFilter', params.chapterFilter)
+      url.searchParams.append('chapterFilter', params.chapterFilter.join(','))
 
     url.searchParams.append('useFlexisearch', useFlexisearch.toString())
     url.searchParams.append('flatResults', flatResults.toString())
@@ -138,7 +182,7 @@ export class ICDService {
     )
 
     try {
-      const response = await fetch(url, options)
+      const response = await fetch(url, this.options)
       const data = await response.json()
       return data
     } catch (error: any) {
@@ -153,15 +197,102 @@ export class ICDService {
     const url = new URL('/icd/entity/', import.meta.env.VITE_ICD_API_URL)
     const idFormated = formatICDURI(id)
     url.pathname += idFormated
-    const options = {
-      headers: {
-        'API-Version': this.APIVersion,
-        'Accept-Language': this.AcceptLanguage,
-      },
-    }
 
     try {
-      const response = await fetch(url, options)
+      const response = await fetch(url, this.options)
+      const data = await response.json()
+      return data
+    } catch (error: any) {
+      if (error.message) {
+        throw new Error(error.message)
+      }
+      throw new Error('Error consultando ICD API')
+    }
+  }
+
+  entitySearchLinearization = async (
+    params: ISearchParamsLinearization,
+  ): Promise<ISearchResult> => {
+    if (!params.q) {
+      return {
+        destinationEntities: [],
+        error: true,
+        errorMessage: 'Not value are passed to search',
+        resultChopped: false,
+        wordSuggestionsChopped: false,
+        guessType: 1,
+        uniqueSearchId: '',
+      }
+    }
+    const linearizationName = params.linearizationname || 'mms'
+    const releaseId = params.releaseId || EnumReleaseId['2026-01']
+    const url = new URL(
+      `/icd/release/11/${releaseId}/${linearizationName}/search`,
+      import.meta.env.VITE_ICD_API_URL,
+    )
+
+    url.searchParams.append('q', params.q)
+    if (params.subtreesFilter)
+      url.searchParams.append('subtreesFilter', params.subtreesFilter.join(','))
+
+    const subtreeFilterUsesFoundationDescendants =
+      params.subtreeFilterUsesFoundationDescendants || false
+    url.searchParams.append(
+      'subtreeFilterUsesFoundationDescendants',
+      subtreeFilterUsesFoundationDescendants.toString(),
+    )
+
+    const includeKeywordResult = params.includeKeywordResult || false
+    url.searchParams.append(
+      'includeKeywordResult',
+      includeKeywordResult.toString(),
+    )
+    if (params.chapterFilter)
+      url.searchParams.append('chapterFilter', params.chapterFilter.join(','))
+
+    const useFlexisearch = params.useFlexisearch || false
+    url.searchParams.append('useFlexisearch', useFlexisearch.toString())
+    const flatResults = params.flatResults || false
+    url.searchParams.append('flatResults', flatResults.toString())
+    const highlightingEnabled = params.highlightingEnabled || true
+    url.searchParams.append(
+      'highlightingEnabled',
+      highlightingEnabled.toString(),
+    )
+    const medicalCodingMode = params.medicalCodingMode || true
+    url.searchParams.append('medicalCodingMode', medicalCodingMode.toString())
+
+    if (params.propertiesToBeSearched)
+      url.searchParams.append(
+        'propertiesToBeSearched',
+        params.propertiesToBeSearched.join(','),
+      )
+
+    try {
+      const response = await fetch(url, this.options)
+      const data = await response.json()
+      return data
+    } catch (error: any) {
+      if (error.message) {
+        throw new Error(error.message)
+      }
+      throw new Error('Error consultando ICD API')
+    }
+  }
+
+  entityLinearizationById = async (
+    id: string,
+  ): Promise<ILinearizationEntity> => {
+    // in other versions releaseId and linearizationname must be dinamic
+    const url = new URL(
+      `/icd/release/11/2026-01/mms/`,
+      import.meta.env.VITE_ICD_API_URL,
+    )
+    const idFormated = formatICDURI(id)
+    url.pathname += idFormated
+
+    try {
+      const response = await fetch(url, this.options)
       const data = await response.json()
       return data
     } catch (error: any) {

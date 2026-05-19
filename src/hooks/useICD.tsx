@@ -1,19 +1,43 @@
-import { icdService, type IEntitySearchParams } from '#/services/ICDService'
+import {
+  icdService,
+  type ISearchParams,
+  type ISearchParamsLinearization,
+} from '#/services/ICDService'
 import { useQuery } from '@tanstack/react-query'
 
-export const useICDSearch = (params: IEntitySearchParams) => {
+export const useICDSearchFoundation = (params: ISearchParams) => {
   const queryICD = useQuery({
-    queryKey: ['icd', params],
-    queryFn: () => icdService.entitySearch(params),
+    queryKey: ['icd-foundation', params],
+    queryFn: () => icdService.entitySearchFoundation(params),
     enabled: !!params,
   })
   return queryICD
 }
 
-export const useICDEntity = (id: string) => {
+export const useICDFoundationEntity = (id: string) => {
   const queryICDEntity = useQuery({
-    queryKey: ['icd-entity', id],
+    queryKey: ['icd-foundation-entity', id],
     queryFn: () => icdService.entityFoundationById(id),
+    enabled: !!id,
+  })
+  return queryICDEntity
+}
+
+export const useICDSearchLinearization = (
+  params: ISearchParamsLinearization,
+) => {
+  const queryICD = useQuery({
+    queryKey: ['icd-linearization', params],
+    queryFn: () => icdService.entitySearchLinearization(params),
+    enabled: !!params,
+  })
+  return queryICD
+}
+
+export const useICDLinearizationEntity = (id: string) => {
+  const queryICDEntity = useQuery({
+    queryKey: ['icd-linearization-entity', id],
+    queryFn: () => icdService.entityLinearizationById(id),
     enabled: !!id,
   })
   return queryICDEntity

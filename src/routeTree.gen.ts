@@ -10,11 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IdRouteImport } from './routes/$id'
+import { Route as LinearizationRouteRouteImport } from './routes/linearization/route'
+import { Route as FoundationRouteRouteImport } from './routes/foundation/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LinearizationIndexRouteImport } from './routes/linearization/index'
+import { Route as FoundationIndexRouteImport } from './routes/foundation/index'
+import { Route as LinearizationIdRouteImport } from './routes/linearization/$id'
+import { Route as FoundationIdRouteImport } from './routes/foundation/$id'
 
 const IdRoute = IdRouteImport.update({
   id: '/$id',
   path: '/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinearizationRouteRoute = LinearizationRouteRouteImport.update({
+  id: '/linearization',
+  path: '/linearization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoundationRouteRoute = FoundationRouteRouteImport.update({
+  id: '/foundation',
+  path: '/foundation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -22,30 +38,91 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LinearizationIndexRoute = LinearizationIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LinearizationRouteRoute,
+} as any)
+const FoundationIndexRoute = FoundationIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FoundationRouteRoute,
+} as any)
+const LinearizationIdRoute = LinearizationIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => LinearizationRouteRoute,
+} as any)
+const FoundationIdRoute = FoundationIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => FoundationRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/foundation': typeof FoundationRouteRouteWithChildren
+  '/linearization': typeof LinearizationRouteRouteWithChildren
   '/$id': typeof IdRoute
+  '/foundation/$id': typeof FoundationIdRoute
+  '/linearization/$id': typeof LinearizationIdRoute
+  '/foundation/': typeof FoundationIndexRoute
+  '/linearization/': typeof LinearizationIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$id': typeof IdRoute
+  '/foundation/$id': typeof FoundationIdRoute
+  '/linearization/$id': typeof LinearizationIdRoute
+  '/foundation': typeof FoundationIndexRoute
+  '/linearization': typeof LinearizationIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/foundation': typeof FoundationRouteRouteWithChildren
+  '/linearization': typeof LinearizationRouteRouteWithChildren
   '/$id': typeof IdRoute
+  '/foundation/$id': typeof FoundationIdRoute
+  '/linearization/$id': typeof LinearizationIdRoute
+  '/foundation/': typeof FoundationIndexRoute
+  '/linearization/': typeof LinearizationIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$id'
+  fullPaths:
+    | '/'
+    | '/foundation'
+    | '/linearization'
+    | '/$id'
+    | '/foundation/$id'
+    | '/linearization/$id'
+    | '/foundation/'
+    | '/linearization/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$id'
-  id: '__root__' | '/' | '/$id'
+  to:
+    | '/'
+    | '/$id'
+    | '/foundation/$id'
+    | '/linearization/$id'
+    | '/foundation'
+    | '/linearization'
+  id:
+    | '__root__'
+    | '/'
+    | '/foundation'
+    | '/linearization'
+    | '/$id'
+    | '/foundation/$id'
+    | '/linearization/$id'
+    | '/foundation/'
+    | '/linearization/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FoundationRouteRoute: typeof FoundationRouteRouteWithChildren
+  LinearizationRouteRoute: typeof LinearizationRouteRouteWithChildren
   IdRoute: typeof IdRoute
 }
 
@@ -58,6 +135,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/linearization': {
+      id: '/linearization'
+      path: '/linearization'
+      fullPath: '/linearization'
+      preLoaderRoute: typeof LinearizationRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/foundation': {
+      id: '/foundation'
+      path: '/foundation'
+      fullPath: '/foundation'
+      preLoaderRoute: typeof FoundationRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -65,11 +156,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/linearization/': {
+      id: '/linearization/'
+      path: '/'
+      fullPath: '/linearization/'
+      preLoaderRoute: typeof LinearizationIndexRouteImport
+      parentRoute: typeof LinearizationRouteRoute
+    }
+    '/foundation/': {
+      id: '/foundation/'
+      path: '/'
+      fullPath: '/foundation/'
+      preLoaderRoute: typeof FoundationIndexRouteImport
+      parentRoute: typeof FoundationRouteRoute
+    }
+    '/linearization/$id': {
+      id: '/linearization/$id'
+      path: '/$id'
+      fullPath: '/linearization/$id'
+      preLoaderRoute: typeof LinearizationIdRouteImport
+      parentRoute: typeof LinearizationRouteRoute
+    }
+    '/foundation/$id': {
+      id: '/foundation/$id'
+      path: '/$id'
+      fullPath: '/foundation/$id'
+      preLoaderRoute: typeof FoundationIdRouteImport
+      parentRoute: typeof FoundationRouteRoute
+    }
   }
 }
 
+interface FoundationRouteRouteChildren {
+  FoundationIdRoute: typeof FoundationIdRoute
+  FoundationIndexRoute: typeof FoundationIndexRoute
+}
+
+const FoundationRouteRouteChildren: FoundationRouteRouteChildren = {
+  FoundationIdRoute: FoundationIdRoute,
+  FoundationIndexRoute: FoundationIndexRoute,
+}
+
+const FoundationRouteRouteWithChildren = FoundationRouteRoute._addFileChildren(
+  FoundationRouteRouteChildren,
+)
+
+interface LinearizationRouteRouteChildren {
+  LinearizationIdRoute: typeof LinearizationIdRoute
+  LinearizationIndexRoute: typeof LinearizationIndexRoute
+}
+
+const LinearizationRouteRouteChildren: LinearizationRouteRouteChildren = {
+  LinearizationIdRoute: LinearizationIdRoute,
+  LinearizationIndexRoute: LinearizationIndexRoute,
+}
+
+const LinearizationRouteRouteWithChildren =
+  LinearizationRouteRoute._addFileChildren(LinearizationRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FoundationRouteRoute: FoundationRouteRouteWithChildren,
+  LinearizationRouteRoute: LinearizationRouteRouteWithChildren,
   IdRoute: IdRoute,
 }
 export const routeTree = rootRouteImport
