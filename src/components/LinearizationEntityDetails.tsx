@@ -1,4 +1,5 @@
 // LinearizationEntityDetails.tsx
+import { useICDLinearizationEntityMultiple } from '#/hooks/useICD'
 import type { ILinearizationEntity } from '#/services/ICDService'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -13,6 +14,12 @@ export const LinearizationEntityDetails = ({
   useQuery: (id: string) => UseQueryResult<ILinearizationEntity>
 }) => {
   const { data, isLoading, isError, error } = useQuery(id)
+  const { data: dataChilds } = useICDLinearizationEntityMultiple(
+    data?.child || [],
+  )
+  const { data: dataParent } = useICDLinearizationEntityMultiple(
+    data?.parent || [],
+  )
 
   if (isLoading) {
     return (
@@ -159,20 +166,23 @@ export const LinearizationEntityDetails = ({
           <hr className="border-gray-200" />
 
           {/* Entidades Padre (Jerarquía Superior Directa) */}
-          {data.parent && data.parent.length > 0 && (
+          {dataParent && dataParent.length > 0 && (
             <section>
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
                 Categoría Padre Directa
               </h3>
               <ul className="space-y-1.5">
-                {data.parent.map((parentId) => (
-                  <li key={parentId}>
+                {dataParent.map((parentId) => (
+                  <li key={parentId['@id']}>
                     <Link
                       to={to + '/$id'}
-                      params={{ id: parentId }}
+                      params={{ id: parentId['@id'] }}
                       className="text-sm text-blue-600 hover:underline block truncate"
                     >
-                      📁 {parentId}
+                      📁 {parentId.title['@value']}{' '}
+                      <span className="text-blue-950 text-bold mx-2">
+                        {parentId.code}
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -181,20 +191,23 @@ export const LinearizationEntityDetails = ({
           )}
 
           {/* Entidades Hijo (Subcategorías Directas) */}
-          {data.child && data.child.length > 0 && (
+          {dataChilds && dataChilds.length > 0 && (
             <section>
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                Hijos / Subcategorías ({data.child.length})
+                Hijos / Subcategorías ({dataChilds.length})
               </h3>
               <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
-                {data.child.map((childId) => (
-                  <li key={childId}>
+                {dataChilds.map((childId) => (
+                  <li key={childId['@id']}>
                     <Link
                       to={to + '/$id'}
-                      params={{ id: childId }}
-                      className="text-sm text-blue-600 hover:underline block truncate"
+                      params={{ id: childId['@id'] }}
+                      className="text-sm text-blue-600 hover:underline block"
                     >
-                      📄 {childId}
+                      📄 {childId.title['@value']}
+                      <span className="text-blue-950 text-bold mx-2">
+                        {childId.code}
+                      </span>
                     </Link>
                   </li>
                 ))}

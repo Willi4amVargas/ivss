@@ -1,3 +1,4 @@
+import { useICDFoundationEntityMultiple } from '#/hooks/useICD'
 import type { IFoundationEntity } from '#/services/ICDService'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -12,6 +13,10 @@ export const FoundationEntityDetails = ({
   useQuery: (id: string) => UseQueryResult<IFoundationEntity>
 }) => {
   const { data, isLoading, isError, error } = useQuery(id)
+  const { data: dataChilds } = useICDFoundationEntityMultiple(data?.child || [])
+  const { data: dataParent } = useICDFoundationEntityMultiple(
+    data?.parent || [],
+  )
 
   if (isLoading) {
     return (
@@ -132,21 +137,21 @@ export const FoundationEntityDetails = ({
           <hr className="border-gray-200" />
 
           {/* Entidades Padre (Jerarquía Superior) */}
-          {data.parent && data.parent.length > 0 && (
+          {dataParent && dataParent.length > 0 && (
             <section>
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
                 Categoría Padre
               </h3>
               <ul className="space-y-1.5">
-                {data.parent.map((parentId) => (
-                  <li key={parentId}>
+                {dataParent.map((parentId) => (
+                  <li key={parentId['@id']}>
                     {/* Al hacer click, TanStack Router recargará el componente con el nuevo ID */}
                     <Link
                       to={to + '/$id'}
-                      params={{ id: parentId }}
-                      className="text-sm text-blue-600 hover:underline block truncate"
+                      params={{ id: parentId['@id'] }}
+                      className="text-sm text-blue-600 hover:underline block"
                     >
-                      📁 {parentId}
+                      📁 {parentId.title['@value']}
                     </Link>
                   </li>
                 ))}
@@ -155,20 +160,20 @@ export const FoundationEntityDetails = ({
           )}
 
           {/* Entidades Hijo (Subcategorías) */}
-          {data.child && data.child.length > 0 && (
+          {dataChilds && dataChilds.length > 0 && (
             <section>
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                Hijos / Subcategorías ({data.child.length})
+                Hijos / Subcategorías ({dataChilds.length})
               </h3>
               <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
-                {data.child.map((childId) => (
-                  <li key={childId}>
+                {dataChilds.map((childId) => (
+                  <li key={childId['@id']}>
                     <Link
                       to={to + '/$id'}
-                      params={{ id: childId }}
-                      className="text-sm text-blue-600 hover:underline block truncate"
+                      params={{ id: childId['@id'] }}
+                      className="text-sm text-blue-600 hover:underline block"
                     >
-                      📄 {childId}
+                      📄 {childId.title['@value']}
                     </Link>
                   </li>
                 ))}

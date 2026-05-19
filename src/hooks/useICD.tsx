@@ -42,3 +42,29 @@ export const useICDLinearizationEntity = (id: string) => {
   })
   return queryICDEntity
 }
+
+export const useICDLinearizationEntityMultiple = (id: string[]) => {
+  const queryICDEntity = useQuery({
+    queryKey: ['icd-linearization-entity-multiple', id],
+    queryFn: async () => {
+      return await Promise.all(
+        id.map((i) => icdService.entityLinearizationById(i)),
+      )
+    },
+    enabled: !!id,
+  })
+  return queryICDEntity
+}
+
+export const useICDFoundationEntityMultiple = (id: string[]) => {
+  const queryICDEntity = useQuery({
+    queryKey: ['icd-foundation-entity-multiple', id],
+    queryFn: async () => {
+      return await Promise.all(
+        id.map((i) => icdService.entityFoundationById(i)),
+      )
+    },
+    enabled: !!id,
+  })
+  return queryICDEntity
+}

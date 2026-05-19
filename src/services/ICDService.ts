@@ -96,6 +96,7 @@ interface ITerm {
 }
 
 export interface IFoundationEntity {
+  '@id': string
   title: ILanguageSpecificText
   definition: ILanguageSpecificText
   longDefinition: ILanguageSpecificText
@@ -107,6 +108,7 @@ export interface IFoundationEntity {
 }
 
 export interface ILinearizationEntity {
+  '@id': string
   code?: string
   title: ILanguageSpecificText
   definition: ILanguageSpecificText
