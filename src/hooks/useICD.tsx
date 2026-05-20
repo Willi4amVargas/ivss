@@ -1,8 +1,9 @@
 import {
-  icdService,
-  type ISearchParams,
-  type ISearchParamsLinearization,
+  icdService
+  
+  
 } from '#/services/ICDService'
+import type {ISearchParams, ISearchParamsLinearization} from '#/services/ICDService';
 import { useQuery } from '@tanstack/react-query'
 
 export const useICDSearchFoundation = (params: ISearchParams) => {
@@ -39,6 +40,15 @@ export const useICDLinearizationEntity = (id: string) => {
     queryKey: ['icd-linearization-entity', id],
     queryFn: () => icdService.entityLinearizationById(id),
     enabled: !!id,
+  })
+  return queryICDEntity
+}
+
+export const useICDLinearizationEntityByCode = (code: string) => {
+  const queryICDEntity = useQuery({
+    queryKey: ['icd-linearization-entity-by-code', code],
+    queryFn: () => icdService.entityLinearizationDescribe(code),
+    enabled: !!code,
   })
   return queryICDEntity
 }

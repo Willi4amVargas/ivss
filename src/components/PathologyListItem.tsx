@@ -1,5 +1,5 @@
 import type { ISimpleEntity } from '#/services/ICDService'
-import { Link } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 
 export const PathologyListItem = ({
@@ -9,6 +9,9 @@ export const PathologyListItem = ({
   item: ISimpleEntity
   to: string
 }) => {
+  const { q, searchMode } = useSearch({
+    strict: false,
+  })
   const [isActivate, setIsActivate] = useState(false)
   const hasPvs = item.matchingPVs && item.matchingPVs.length > 0
 
@@ -22,6 +25,7 @@ export const PathologyListItem = ({
           <Link
             to={to + '/$id'}
             params={{ id: item.id }}
+            search={{ q, searchMode }}
             className="hover:underline inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md border border-blue-100 font-mono text-xs"
           >
             {item.theCode || item.id}

@@ -1,16 +1,9 @@
+import { validateSearch } from '#/lib/validateSearch'
 import { createFileRoute, Link } from '@tanstack/react-router'
-
-interface ISearchParams {
-  q?: string
-}
 
 export const Route = createFileRoute('/')({
   component: Index,
-  validateSearch: (search): ISearchParams => {
-    return {
-      q: (search.q as string) || '',
-    }
-  },
+  validateSearch,
 })
 
 function Index() {

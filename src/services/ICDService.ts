@@ -121,6 +121,13 @@ export interface ILinearizationEntity {
   ancestor?: string[]
 }
 
+interface IPostcoordinationSet {
+  code?: string
+  linearizationUri?: string
+  foundationUri?: string
+  label?: string
+}
+
 export class ICDService {
   private options: RequestInit
   private constructor(
@@ -292,6 +299,50 @@ export class ICDService {
     )
     const idFormated = formatICDURI(id)
     url.pathname += idFormated
+
+    try {
+      const response = await fetch(url, this.options)
+      const data = await response.json()
+      return data
+    } catch (error: any) {
+      if (error.message) {
+        throw new Error(error.message)
+      }
+      throw new Error('Error consultando ICD API')
+    }
+  }
+
+  entityLinearizationDescribe = async (
+    code: string,
+    uri?: string,
+    params: {
+      simplify: boolean
+      flexiblemode: boolean
+      convertToTerminalCodes: boolean
+    } = {
+      simplify: false,
+      flexiblemode: false,
+      convertToTerminalCodes: false,
+    },
+  ): Promise<IPostcoordinationSet> => {
+    // in other versions releaseId and linearizationname must be dinamic
+    const url = new URL(
+      `/icd/release/11/2026-01/mms/describe`,
+      import.meta.env.VITE_ICD_API_URL,
+    )
+
+    if (!code) {
+      throw new Error('Not code provided for linearization describe')
+    }
+
+    url.searchParams.append('code', code)
+    if (uri) url.searchParams.append('uri', uri)
+    url.searchParams.append('simplify', params.simplify.toString())
+    url.searchParams.append('flexiblemode', params.flexiblemode.toString())
+    url.searchParams.append(
+      'convertToTerminalCodes',
+      params.convertToTerminalCodes.toString(),
+    )
 
     try {
       const response = await fetch(url, this.options)

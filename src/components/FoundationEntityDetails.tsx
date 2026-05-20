@@ -1,7 +1,7 @@
 import { useICDFoundationEntityMultiple } from '#/hooks/useICD'
 import type { IFoundationEntity } from '#/services/ICDService'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 
 export const FoundationEntityDetails = ({
   to,
@@ -12,6 +12,9 @@ export const FoundationEntityDetails = ({
   id: string
   useQuery: (id: string) => UseQueryResult<IFoundationEntity>
 }) => {
+  const { q } = useSearch({
+    strict: false,
+  })
   const { data, isLoading, isError, error } = useQuery(id)
   const { data: dataChilds } = useICDFoundationEntityMultiple(data?.child || [])
   const { data: dataParent } = useICDFoundationEntityMultiple(
@@ -52,6 +55,7 @@ export const FoundationEntityDetails = ({
       <div className="mb-6">
         <Link
           to={to}
+          search={{ q }}
           className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
         >
           ← Regresar al listado

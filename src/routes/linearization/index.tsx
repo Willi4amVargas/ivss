@@ -1,13 +1,22 @@
 import { PathologyList } from '#/components/PathologyList'
 import { SearchBar } from '#/components/SearchBar'
-import { useICDSearchLinearization } from '#/hooks/useICD'
-import { createFileRoute } from '@tanstack/react-router'
+import { EnumSearchMode } from '#/const/searchModes'
+import {
+  useICDLinearizationEntityByCode,
+  useICDSearchLinearization,
+} from '#/hooks/useICD'
+import type { ISearchResult } from '#/services/ICDService'
+import type { UseQueryResult } from '@tanstack/react-query'
+import { createFileRoute, useSearch } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/linearization/')({
   component: RouteComponent,
 })
 
 export function RouteComponent({ to = '/linearization' }: { to?: string }) {
+  const { searchMode } = useSearch({
+    strict: false,
+  })
   return (
     <div className="max-w-5xl mx-auto p-6 my-6 space-y-8">
       {/* Encabezado Principal Orientado al Contexto */}
@@ -83,11 +92,49 @@ export function RouteComponent({ to = '/linearization' }: { to?: string }) {
         </div>
 
         <div className="p-2">
-          <PathologyList
-            to={to}
-            // @ts-ignore
-            useQuery={useICDSearchLinearization}
-          />
+          {searchMode === EnumSearchMode.byDescription ? (
+            <PathologyList
+              to={to}
+              // @ts-ignore
+              useQuery={useICDSearchLinearization}
+            />
+          ) : searchMode === EnumSearchMode.byCIECodes ? (
+            <PathologyList
+              to={to}
+              useQuery={(params) => {
+                const { data, ...other } = useICDLinearizationEntityByCode(
+                  params.q || '',
+                )
+
+                const searchResult = {
+                  destinationEntities: data
+                    ? [
+                        {
+                          id: data.linearizationUri || '',
+                          title: data.label || '',
+                          propertiesTruncate: false,
+                          entityType: 0 as const,
+                          important: false,
+                          theCode: data.code,
+                        },
+                      ]
+                    : [],
+                  error: other.isError,
+                  resultChopped: false,
+                  wordSuggestionsChopped: false,
+                  guessType: 1,
+                  uniqueSearchId: '',
+                }
+
+                return {
+                  ...other,
+                  data: searchResult,
+                } as unknown as UseQueryResult<ISearchResult>
+              }}
+            />
+          ) : (
+            <>Not valid search mode</>
+          )}
         </div>
       </div>
     </div>

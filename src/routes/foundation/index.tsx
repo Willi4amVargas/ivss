@@ -72,7 +72,7 @@ function RouteComponent() {
           <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
             Buscar término en el núcleo ontológico
           </label>
-          <SearchBar to={to} />
+          <SearchBar to={to} disableSearchModes />
         </div>
       </div>
 

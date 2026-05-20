@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { Button } from './ui/button'
 
 interface INavigationRoute {
   label: string
@@ -29,7 +30,7 @@ export const Menu = () => {
   return (
     <>
       {/* Botón Hamburguesa - Estilo sutil y adaptable */}
-      <button
+      <Button
         onClick={toggleMenu}
         className={`fixed top-4 left-4 z-50 p-2 rounded-md transition-all duration-200 focus:outline-none shadow-sm backdrop-blur-md ${
           isOpen
@@ -67,7 +68,7 @@ export const Menu = () => {
             />
           </svg>
         )}
-      </button>
+      </Button>
 
       {/* Fondo oscuro (Overlay) */}
       {isOpen && (

@@ -2,7 +2,7 @@
 import { useICDLinearizationEntityMultiple } from '#/hooks/useICD'
 import type { ILinearizationEntity } from '#/services/ICDService'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 
 export const LinearizationEntityDetails = ({
   to,
@@ -13,6 +13,9 @@ export const LinearizationEntityDetails = ({
   id: string
   useQuery: (id: string) => UseQueryResult<ILinearizationEntity>
 }) => {
+  const { q, searchMode } = useSearch({
+    strict: false,
+  })
   const { data, isLoading, isError, error } = useQuery(id)
   const { data: dataChilds } = useICDLinearizationEntityMultiple(
     data?.child || [],
@@ -38,6 +41,7 @@ export const LinearizationEntityDetails = ({
         <p>{error.message}</p>
         <Link
           to={to}
+          search={{ q, searchMode }}
           className="inline-block mt-4 text-sm font-semibold underline hover:text-red-800"
         >
           Regresar al inicio
@@ -55,6 +59,7 @@ export const LinearizationEntityDetails = ({
       <div className="mb-6">
         <Link
           to={to}
+          search={{ q, searchMode }}
           className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
         >
           ← Regresar al listado
@@ -153,6 +158,7 @@ export const LinearizationEntityDetails = ({
                     <Link
                       to={to + '/$id'}
                       params={{ id: ancestorId }}
+                      search={{ q, searchMode }}
                       className="text-xs text-gray-500 hover:text-blue-600 hover:underline block truncate"
                     >
                       🏛️ {ancestorId}
@@ -177,6 +183,7 @@ export const LinearizationEntityDetails = ({
                     <Link
                       to={to + '/$id'}
                       params={{ id: parentId['@id'] }}
+                      search={{ q, searchMode }}
                       className="text-sm text-blue-600 hover:underline block truncate"
                     >
                       📁 {parentId.title['@value']}{' '}
@@ -202,6 +209,7 @@ export const LinearizationEntityDetails = ({
                     <Link
                       to={to + '/$id'}
                       params={{ id: childId['@id'] }}
+                      search={{ q, searchMode }}
                       className="text-sm text-blue-600 hover:underline block"
                     >
                       📄 {childId.title['@value']}
