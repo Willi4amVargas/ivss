@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { LayoutComponent } from './shared/components/layout/layout';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LayoutComponent],
+  template: `<app-layout />`,
+  styles: `
+    :host {
+      display: block;
+    }
+  `,
 })
-export class App {
-  protected readonly title = signal('frontend-v2');
-}
+export class App {}

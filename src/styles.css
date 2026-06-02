@@ -1,3 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* ─── Design System Custom Properties ─── */
+@theme {
+  /* Clinical Clarity Palette - Darkened for High Contrast on White */
+  --color-primary-50: #f0f4f8;   /* Fondo muy suave para tarjetas o alertas */
+  --color-primary-100: #d9e2ec;  /* Separadores o estados sutiles */
+  --color-primary-200: #bcccdc;  /* Bordes legibles */
+  --color-primary-300: #627d98;  /* Texto secundario / Iconos */
+  --color-primary-400: #486581;  /* Texto de lectura de mediano contraste */
+  --color-primary-500: #102a43;  /* Azul Clínico Base (Excelente contraste) */
+  --color-primary-600: #0b1d33;  /* Primary Intermedio */
+  --color-primary-700: #071424;  /* Enfoques y estados activos */
+  --color-primary-800: #040a14;  /* Sidebar / Elementos oscuros principales */
+  --color-primary-900: #010408;  /* Negro azulado de contraste máximo */
+
+  --color-secondary-50: #f2faf9;   /* Fondo sutil para elementos secundarios */
+  --color-secondary-100: #ccebe9;  /* Fondos de badges / áreas seleccionadas */
+  --color-secondary-200: #99d6d2;  /* Bordes de destaque */
+  --color-secondary-300: #4da39c;  /* Iconos interactivos secundarios */
+  --color-secondary-400: #008077;  /* Botones secundarios (Acciones) */
+  --color-secondary-500: #00665f;  /* Turquesa Clínico Base (Muy legible) */
+  --color-secondary-600: #004d48;  /* Hover de botones secundarios */
+  --color-secondary-700: #003330;  /* Texto sobre fondos muy claros */
+
+  /* Surface System (Grises Optimizados para Fondos Claros) */
+  --color-surface-50: #ffffff;   /* Fondo blanco base (Limpio y puro) */
+  --color-surface-100: #f8f9fa;  /* Fondo del Layout general */
+  --color-surface-200: #e9ecef;  /* Fondos de inputs, tablas o separadores débiles */
+  --color-surface-300: #dee2e6;  /* Bordes por defecto de componentes */
+  --color-surface-400: #ced4da;  /* Bordes enfocados o estados hover de líneas */
+  --color-surface-500: #6c757d;  /* Texto de ayuda, placeholders o deshabilitados */
+
+  /* Textos y Elementos de Alto Contraste */
+  --color-surface-600: #495057;  /* Descripciones cortas y metadatos */
+  --color-surface-700: #343a40;  /* Subtítulos y labels de formularios */
+  --color-surface-800: #212529;  /* Texto de lectura principal, párrafos e historias clínicas */
+  --color-surface-900: #121416;  /* Títulos principales, nombres de pacientes (Contraste Máximo) */
+
+  /* Alertas / Feedback Semántico (Colores densos y maduros) */
+  --color-success-500: #0f815a;  /* Verde éxito ajustado para fondo blanco */
+  --color-success-600: #0a5c40;
+  --color-warning-500: #c67a00;  /* Oro/Ambar oscurecido para evitar fatiga visual */
+  --color-warning-600: #945b00;
+  --color-danger-100: #fce8e6;   /* Fondo de alerta de error */
+  --color-danger-500: #a61b1b;   /* Rojo clínico normativo (Alta legibilidad) */
+  --color-danger-600: #7c1010;
+
+  /* Sombra ambiental optimizada para un look más limpio y pulido */
+  --shadow-ambient: 0px 4px 20px rgba(16, 42, 67, 0.04);
+
+  --font-family-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
