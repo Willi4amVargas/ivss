@@ -1,0 +1,215 @@
+<div class="animate-fade-in space-y-6">
+
+    <!-- Operational Protocol Notification -->
+    <!-- <div class="bg-warning-50 border-l-4 border-warning-500 p-4 rounded-r-lg flex items-start gap-3 shadow-sm">
+        <svg class="w-5 h-5 text-warning-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div>
+            <h4 class="text-sm font-bold text-warning-800">Protocolo Operativo</h4>
+            <p class="text-sm text-warning-700 mt-0.5">Recordatorio: Las validaciones de cierre diario deben realizarse antes de las 18:00 hrs.</p>
+        </div>
+    </div> -->
+
+    <!-- Header -->
+    <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-surface-900 tracking-tight">Historias Clínicas</h2>
+            <p class="mt-0.5 text-sm text-surface-500">Gestión de ingresos y egresos hospitalarios</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a routerLink="new"
+                class="h-9 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 active:scale-[0.97]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Nuevo Ingreso
+            </a>
+        </div>
+    </section>
+
+    <!-- Admission Tracking Metrics -->
+    <!-- <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white border border-surface-200 p-5 rounded-lg shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-surface-500">Ingresos del Día</span>
+                <h3 class="text-3xl font-bold text-surface-900 mt-1">12</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+            </div>
+        </div>
+        <div class="bg-white border border-surface-200 p-5 rounded-lg shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-surface-500">Ocupación de Camas</span>
+                <h3 class="text-3xl font-bold text-surface-900 mt-1">85%</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                </svg>
+            </div>
+        </div>
+        <div class="bg-white border border-surface-200 p-5 rounded-lg shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-surface-500">Casos Críticos</span>
+                <h3 class="text-3xl font-bold text-danger-600 mt-1">4</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-danger-100 flex items-center justify-center text-danger-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Filters -->
+    <section class="flex items-center gap-2">
+        <button class="px-4 py-2 text-sm font-medium rounded-lg transition-colors border"
+            [class]="filterActive() ? 'bg-white border-surface-200 text-surface-600 hover:bg-surface-50' : 'bg-primary-50 border-primary-200 text-primary-700'"
+            (click)="filterActive.set(false)">
+            Todos los registros
+        </button>
+        <button class="px-4 py-2 text-sm font-medium rounded-lg transition-colors border"
+            [class]="filterActive() ? 'bg-primary-50 border-primary-200 text-primary-700' : 'bg-white border-surface-200 text-surface-600 hover:bg-surface-50'"
+            (click)="filterActive.set(true)">
+            Solo Activos
+        </button>
+    </section>
+
+    <!-- Table -->
+    <section class="bg-white rounded-lg border border-surface-200 overflow-hidden shadow-sm">
+        @if (loading()) {
+        <div class="p-6 space-y-4">
+            @for (_ of skeletonRows; track $index) {
+            <div class="h-12 skeleton rounded-lg"></div>
+            }
+        </div>
+        } @else if (filteredRecords().length === 0) {
+        <div class="px-6 py-16 text-center flex flex-col items-center">
+            <div class="w-16 h-16 bg-surface-100 text-surface-400 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-surface-900">No hay historias clínicas</h3>
+            <p class="mt-1 text-sm text-surface-500">
+                {{ filterActive() ? 'No hay pacientes hospitalizados actualmente.' : 'No se encontraron registros en el
+                sistema.' }}
+            </p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-surface-200">
+                <thead class="bg-surface-50">
+                    <tr>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Paciente</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Cédula</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Fecha Ingreso</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Fecha Egreso</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-center text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Días Hosp.</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Dx Principal</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Estatus</th>
+                        <th scope="col"
+                            class="px-6 py-3 text-right text-xs font-semibold text-surface-500 uppercase tracking-[0.05em]">
+                            Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    @for (record of filteredRecords(); track record.id; let idx = $index) {
+                    <tr class="h-[56px] border-b border-surface-200 hover:bg-surface-50 hover:border-secondary-500 hover:shadow-sm transition-all group">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-primary-600">
+                            {{ record.patient.apellidos }}, {{ record.patient.nombres }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-surface-500 font-mono">
+                            {{ record.patient.cedula }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <span class="text-success-700 bg-success-50 px-2.5 py-1 rounded-md">{{ record.fecha_ingreso | date:'dd/MM/yyyy' }}</span>
+                            <div class="text-xs text-surface-400 mt-1">{{ record.fecha_ingreso | date:'HH:mm' }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            @if (record.fecha_egreso) {
+                            <span class="text-surface-700 bg-surface-100 px-2.5 py-1 rounded-md">{{ record.fecha_egreso | date:'dd/MM/yyyy' }}</span>
+                            <div class="text-xs text-surface-400 mt-1">{{ record.fecha_egreso | date:'HH:mm' }}</div>
+                            } @else {
+                            <span class="text-surface-400 italic">No egresado</span>
+                            }
+                        </td>
+                        <td
+                            class="px-6 py-4 whitespace-nowrap text-sm text-center font-medium text-surface-700 tabular-nums">
+                            {{ record.dias_hospitalizacion ?? '-' }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-surface-500 max-w-[200px] truncate"
+                            [title]="getPrincipalDx(record)">
+                            {{ getPrincipalDx(record) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            @if (!record.fecha_egreso) {
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#84f5ee] text-[#00201e]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#006a66] animate-pulse"></span>
+                                Activo
+                            </span>
+                            } @else if (record.estatus_mortalidad) {
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#ffdad6] text-[#93000a]">
+                                Fallecido
+                            </span>
+                            } @else {
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-surface-200 text-surface-700">
+                                Egresado
+                            </span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div
+                                class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity focus-within:opacity-100">
+                                @if (!record.fecha_egreso) {
+                                <a [routerLink]="[record.id, 'discharge']"
+                                    class="inline-flex items-center px-2 py-1 text-xs font-medium rounded-md text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors">
+                                    Registrar Egreso
+                                </a>
+                                }
+                                <button
+                                    class="p-1.5 text-surface-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                    title="Eliminar" (click)="promptDelete(record)">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+</div>
+
+<!-- Modals -->
+<app-confirm-dialog [open]="deleteDialogOpen()" title="Eliminar registro clínico"
+    message="¿Está seguro que desea eliminar este ingreso hospitalario? Esta acción también eliminará los diagnósticos asociados y no se puede deshacer."
+    confirmLabel="Eliminar" (confirmed)="onDeleteConfirmed()" (cancelled)="deleteDialogOpen.set(false)" />

@@ -1,0 +1,219 @@
+<div class="max-w-4xl mx-auto animate-fade-in space-y-8 pb-12">
+
+    <!-- Header -->
+    <section>
+        <div class="flex items-center gap-3">
+            <button type="button"
+                class="p-2 -ml-2 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors"
+                (click)="goBack()">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+            </button>
+            <h2 class="text-2xl font-bold text-surface-900 tracking-tight">Registrar Ingreso Hospitalario</h2>
+        </div>
+        <p class="mt-1 ml-9 text-sm text-surface-500">Complete los datos para generar una nueva historia clínica.</p>
+    </section>
+
+    <!-- Step 1: Patient Search -->
+    <section class="bg-white rounded-lg shadow-sm border border-surface-200 p-6 space-y-4">
+        <div class="flex items-center gap-2 mb-2">
+            <div
+                class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-700 font-bold text-xs">
+                1</div>
+            <h3 class="text-lg font-semibold text-surface-900">Selección de Paciente</h3>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 items-end">
+            <div class="flex-1 w-full space-y-1.5">
+                <label for="cedula-search" class="block text-sm font-medium text-surface-700">
+                    Buscar por Cédula <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="cedula-search"
+                    class="block w-full rounded-lg border-surface-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm px-4 py-3 border transition-colors"
+                    placeholder="Ej: 12345678" [value]="searchQuery()" (input)="updateSearchQuery($event)"
+                    (keyup.enter)="searchPatient()">
+            </div>
+            <button type="button"
+                class="h-9 px-4 inline-flex items-center gap-2 rounded-lg bg-surface-100 text-surface-700 text-sm font-medium hover:bg-surface-200 transition-colors"
+                (click)="searchPatient()" [disabled]="searchingPatient()">
+                @if (searchingPatient()) {
+                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                } @else {
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                }
+                Buscar
+            </button>
+        </div>
+
+        @if (selectedPatient()) {
+        <div
+            class="mt-4 p-4 rounded-lg border border-primary-200 bg-primary-50 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between animate-fade-in">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-primary-900">{{ selectedPatient()!.apellidos }}, {{
+                        selectedPatient()!.nombres }}</h4>
+                    <span
+                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white text-primary-700 border border-primary-200">
+                        {{ selectedPatient()!.numero_historia }}
+                    </span>
+                </div>
+                <p class="text-sm text-primary-700 mt-1">
+                    C.I: {{ selectedPatient()!.cedula }} • Nacimiento: {{ selectedPatient()!.fecha_nacimiento }} • Sexo:
+                    {{ selectedPatient()!.sexo }}
+                </p>
+            </div>
+            <button class="text-xs font-medium text-primary-600 hover:text-primary-800 underline"
+                (click)="clearPatient()">Cambiar paciente</button>
+        </div>
+        }
+    </section>
+
+    <!-- Step 2 & 3 wrapped in a form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-8" [class.opacity-50]="!selectedPatient()"
+        [class.pointer-events-none]="!selectedPatient()">
+
+        <!-- Step 2: Admission Details -->
+        <section class="bg-white rounded-lg shadow-sm border border-surface-200 p-6 space-y-6">
+            <div class="flex items-center gap-2">
+                <div
+                    class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-700 font-bold text-xs">
+                    2</div>
+                <h3 class="text-lg font-semibold text-surface-900">Datos del Ingreso</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Fecha Ingreso -->
+                <div class="space-y-1.5">
+                    <label for="fecha_ingreso" class="block text-sm font-medium text-surface-700">
+                        Fecha y Hora de Ingreso <span class="text-red-500">*</span>
+                    </label>
+                    <input type="datetime-local" id="fecha_ingreso" formControlName="fecha_ingreso"
+                        class="block w-full rounded-lg border-surface-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm px-3 py-2 border transition-colors"
+                        [class.border-red-300]="isFieldInvalid('fecha_ingreso')">
+                </div>
+
+                <!-- Fecha Egreso -->
+                <div class="space-y-1.5">
+                    <label for="fecha_egreso" class="block text-sm font-medium text-surface-700">
+                        Fecha y Hora de Egreso <span class="text-surface-400 font-normal">(Opcional si sigue
+                            activo)</span>
+                    </label>
+                    <input type="datetime-local" id="fecha_egreso" formControlName="fecha_egreso"
+                        class="block w-full rounded-lg border-surface-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm px-3 py-2 border transition-colors"
+                        [class.border-red-300]="form.errors?.['dateRange']">
+                    @if (form.errors?.['dateRange']) {
+                    <p class="text-xs text-red-600 animate-fade-in">La fecha de egreso no puede ser anterior al ingreso.
+                    </p>
+                    }
+                    @if (form.errors?.['mortalityRequiresEgreso']) {
+                    <p class="text-xs text-red-600 animate-fade-in">Si registra fallecimiento, debe indicar la fecha de
+                        egreso.</p>
+                    }
+                </div>
+
+                <!-- Estatus Mortalidad -->
+                <div class="md:col-span-2 pt-2">
+                    <div class="flex items-center gap-3 bg-surface-50 p-4 rounded-lg border border-surface-200">
+                        <input id="estatus_mortalidad" type="checkbox" formControlName="estatus_mortalidad"
+                            class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-surface-300 rounded cursor-pointer">
+                        <label for="estatus_mortalidad"
+                            class="text-sm font-medium text-surface-700 cursor-pointer select-none">
+                            Registrar fallecimiento (mortalidad hospitalaria)
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Diagnoses -->
+        <section class="bg-white rounded-lg shadow-sm border border-surface-200 p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-700 font-bold text-xs">
+                        3</div>
+                    <h3 class="text-lg font-semibold text-surface-900">Diagnósticos (ICD-11)</h3>
+                </div>
+                <span class="text-xs font-medium text-surface-500">{{ dxSlots().length }} / 4 permitidos</span>
+            </div>
+
+            <p class="text-sm text-surface-500 -mt-4">
+                Debe ingresar al menos un diagnóstico principal. Seleccione siempre las opciones del catálogo.
+            </p>
+
+            <div class="space-y-4">
+                @for (slot of dxSlots(); track slot.orden; let idx = $index) {
+                <div class="flex items-start gap-3 p-4 rounded-lg border border-surface-200 bg-surface-50/50">
+                    <div class="flex-1 space-y-1.5">
+                        <label class="block text-sm font-medium"
+                            [class]="idx === 0 ? 'text-primary-800 font-bold' : 'text-surface-700'">
+                            {{ idx === 0 ? 'Diagnóstico Principal' : 'Diagnóstico Secundario ' + idx }} <span
+                                class="text-red-500">*</span>
+                        </label>
+                        <app-icd-search [orden]="slot.orden" (selected)="onDxSelected(idx, $event)"
+                            (removed)="onDxRemoved(idx)" />
+                        @if (showDxErrors() && !slot.result) {
+                        <p class="text-xs text-red-600 animate-fade-in">Debe seleccionar un diagnóstico del catálogo.
+                        </p>
+                        }
+                    </div>
+                    @if (dxSlots().length > 1) {
+                    <button type="button"
+                        class="mt-6 p-2 rounded-lg text-surface-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        (click)="removeDxSlot(idx)" aria-label="Eliminar diagnóstico">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+
+            @if (dxSlots().length < 4) { <button type="button"
+                class="inline-flex items-center gap-2 text-sm font-medium text-secondary-600 hover:text-secondary-800 transition-colors"
+                (click)="addDxSlot()">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Añadir diagnóstico secundario
+                </button>
+                }
+        </section>
+
+        <!-- Submit actions -->
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-surface-200">
+            <button type="button"
+                class="px-5 py-2.5 text-sm font-medium text-surface-700 bg-white border border-surface-300 rounded-lg hover:bg-surface-50 transition-colors"
+                (click)="goBack()">
+                Cancelar
+            </button>
+            <button type="submit"
+                class="inline-flex items-center justify-center px-6 py-2.5 text-sm font-medium text-white border border-transparent rounded-lg shadow-sm bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                [disabled]="submitting() || !selectedPatient()">
+                @if (submitting()) {
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                Guardando...
+                } @else {
+                Completar Registro
+                }
+            </button>
+        </div>
+
+    </form>
+</div>

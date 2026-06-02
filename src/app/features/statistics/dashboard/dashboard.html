@@ -1,0 +1,406 @@
+<!-- ═══════════════ PAGE CONTAINER ═══════════════ -->
+<div class="animate-fade-in space-y-6">
+
+    <!-- ───── Header + Date Filter + Export ───── -->
+    <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" aria-label="Filtros y exportación">
+        <div>
+            <h2 id="dashboard-title" class="text-2xl font-bold text-surface-900 tracking-tight">
+                Panel de Estadísticas
+            </h2>
+            <p class="mt-0.5 text-sm text-surface-500">
+                Vista ejecutiva · Medicina Interna
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-3">
+            <!-- Date inputs -->
+            <div class="flex flex-col gap-1">
+                <label for="filter-start" class="text-xs font-medium text-surface-500">Desde</label>
+                <input id="filter-start" type="date"
+                    class="h-9 rounded-lg border border-surface-300 bg-white px-3 text-sm text-surface-800 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
+                    [ngModel]="fechaInicio()" (ngModelChange)="fechaInicio.set($event)" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label for="filter-end" class="text-xs font-medium text-surface-500">Hasta</label>
+                <input id="filter-end" type="date"
+                    class="h-9 rounded-lg border border-surface-300 bg-white px-3 text-sm text-surface-800 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
+                    [ngModel]="fechaFin()" (ngModelChange)="fechaFin.set($event)" />
+            </div>
+
+            <button id="btn-apply-filter" type="button"
+                class="h-9 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 active:scale-[0.97]"
+                (click)="applyFilter()">
+                Aplicar Filtro
+            </button>
+
+            <button id="btn-clear-filter" type="button"
+                class="h-9 cursor-pointer rounded-lg border border-surface-300 bg-white px-4 text-sm font-medium text-surface-600 shadow-sm transition hover:bg-surface-50 active:scale-[0.97]"
+                (click)="clearFilter()">
+                Limpiar
+            </button>
+
+            <!-- Export -->
+            <button id="btn-export-excel" type="button"
+                class="h-9 cursor-pointer inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-success-500 active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed"
+                [disabled]="exporting()" (click)="exportExcel()">
+                <!-- Download icon -->
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                @if (exporting()) {
+                <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                    aria-hidden="true"></span>
+                <span>Exportando…</span>
+                } @else {
+                <span>Exportar Excel</span>
+                }
+            </button>
+        </div>
+    </section>
+
+    <!-- ───── KPI Summary Cards ───── -->
+    <section aria-labelledby="kpi-heading">
+        <h3 id="kpi-heading" class="sr-only">Indicadores clave</h3>
+
+        @if (loadingSummary()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4" role="status"
+            aria-label="Cargando indicadores">
+            @for (_ of skeletonCards; track $index) {
+            <div class="h-32 skeleton rounded-2xl"></div>
+            }
+        </div>
+        } @else if (summary()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            @for (card of kpiCards(); track card.label) {
+            <div class="group relative overflow-hidden rounded-2xl border border-white/60 bg-white/70 backdrop-blur-md p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                [attr.id]="'kpi-' + card.id">
+                <!-- Gradient accent -->
+                <div class="absolute inset-x-0 top-0 h-1 rounded-t-2xl" [class]="card.accentBar"></div>
+
+                <div class="flex items-start justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl shadow-sm" [class]="card.iconBg">
+                        <span class="text-lg" [innerHTML]="card.icon"></span>
+                    </div>
+                </div>
+
+                <p class="mt-3 text-xs font-medium tracking-wide text-surface-500 uppercase">
+                    {{ card.label }}
+                </p>
+                <p class="mt-1 text-2xl font-extrabold tracking-tight" [class]="card.valueColor">
+                    {{ card.formattedValue }}
+                </p>
+            </div>
+            }
+        </div>
+        }
+    </section>
+
+    <!-- ───── Capacity Summary (Mock Design) ───── -->
+    <section aria-labelledby="capacity-heading">
+        <h3 id="capacity-heading" class="text-base font-semibold text-surface-800 mb-4">
+            Resumen de Capacidad Hospitalaria
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- General Occupancy -->
+            <div class="rounded-2xl border border-surface-200/60 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 text-primary-600">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-surface-900 text-sm">Ocupación General</h4>
+                    </div>
+                    <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">85%</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs text-surface-500 font-medium">
+                        <span>Camas Ocupadas: 170</span>
+                        <span>Total: 200</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-surface-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-amber-500 transition-all duration-500" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Intensive Care Units -->
+            <div class="rounded-2xl border border-surface-200/60 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-100 text-danger-600">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.99 21.05a.75.75 0 0 1-.98-.98c.18-.74.65-2.07 1.4-3.56-1.54-1.04-3.03-1.67-4.14-1.67-2.61 0-3.66 2.37-3.83 3.65a.75.75 0 0 1-1.49-.18c.24-1.84 1.77-4.97 5.32-4.97 1.44 0 3.2.78 5 2.12 1.8-1.34 3.56-2.12 5-2.12 3.55 0 5.08 3.13 5.32 4.97a.75.75 0 0 1-1.49.18c-.17-1.28-1.22-3.65-3.83-3.65-1.11 0-2.6.63-4.14 1.67.75 1.49 1.22 2.82 1.4 3.56zM12 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-surface-900 text-sm">Unidad de Cuidados Intensivos (UCI)</h4>
+                    </div>
+                    <span class="inline-flex items-center rounded-full bg-danger-100 px-2.5 py-1 text-xs font-bold text-danger-700">92%</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs text-surface-500 font-medium">
+                        <span>Camas Ocupadas: 46</span>
+                        <span>Total: 50</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-surface-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-danger-500 transition-all duration-500" style="width: 92%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ───── Morbidity by Age ───── -->
+    <section class="rounded-2xl border border-surface-200/60 bg-white shadow-sm overflow-hidden"
+        aria-labelledby="morbidity-heading">
+        <div class="border-b border-surface-100 px-6 py-4">
+            <h3 id="morbidity-heading" class="text-base font-semibold text-surface-800">
+                Morbilidad por Rango Etario
+            </h3>
+        </div>
+
+        @if (loadingMorbidity()) {
+        <div class="p-6 space-y-3" role="status" aria-label="Cargando morbilidad">
+            @for (_ of skeletonRows; track $index) {
+            <div class="h-10 skeleton rounded-lg"></div>
+            }
+        </div>
+        } @else if (morbidity().length === 0) {
+        <div class="px-6 py-12 text-center">
+            <svg class="mx-auto h-10 w-10 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m6 4.125l2.25 2.25m0 0l2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <p class="mt-2 text-sm text-surface-500">No hay datos de morbilidad disponibles.</p>
+        </div>
+        } @else {
+        <div class="p-6 border-b border-surface-100">
+            <div class="h-64 w-full relative">
+                <canvas baseChart
+                    [data]="morbidityChartData()"
+                    [options]="barChartOptions"
+                    [type]="barChartType">
+                </canvas>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="table-morbidity">
+                <thead>
+                    <tr
+                        class="border-b border-surface-100 text-left text-xs font-semibold uppercase tracking-wider text-surface-500">
+                        <th class="px-6 py-3">Rango Etario</th>
+                        <th class="px-6 py-3 text-right">Total Ingresos</th>
+                        <th class="px-6 py-3 text-right">Total Fallecidos</th>
+                        <th class="px-6 py-3 text-right">Tasa Mortalidad %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of morbidity(); track row.rango_etario; let idx = $index) {
+                    <tr class="border-b border-surface-50 transition-colors hover:bg-surface-50/80"
+                        [class.bg-surface-50/40]="idx % 2 === 1">
+                        <td class="px-6 py-3 font-medium text-surface-800">{{ row.rango_etario }}</td>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <div class="h-2 rounded-full bg-primary-200 overflow-hidden" [style.width.px]="100">
+                                    <div class="h-full rounded-full bg-primary-500 transition-all duration-500"
+                                        [style.width.%]="morbidityBarWidth(row.total_ingresos)"></div>
+                                </div>
+                                <span class="tabular-nums min-w-[3ch] text-right">{{ row.total_ingresos }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-3 text-right tabular-nums">{{ row.total_fallecidos }}</td>
+                        <td class="px-6 py-3 text-right">
+                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
+                                [class]="mortalityBadgeClass(row.tasa_mortalidad_pct)">
+                                {{ row.tasa_mortalidad_pct.toFixed(1) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+
+    <!-- ───── Diagnosis-Mortality ───── -->
+    <section class="rounded-2xl border border-surface-200/60 bg-white shadow-sm overflow-hidden"
+        aria-labelledby="diagnosis-heading">
+        <div
+            class="flex flex-col gap-3 border-b border-surface-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <h3 id="diagnosis-heading" class="text-base font-semibold text-surface-800">
+                Diagnósticos y Mortalidad
+            </h3>
+            <div class="flex items-center gap-3">
+                <!-- Toggle principal -->
+                <button id="btn-toggle-dx-principal" type="button"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition"
+                    [class]="dxSoloPrincipal() ? 'border-primary-300 bg-primary-50 text-primary-700' : 'border-surface-300 bg-white text-surface-600 hover:bg-surface-50'"
+                    (click)="toggleDxPrincipal()">
+                    <span class="inline-block h-3 w-3 rounded-full transition"
+                        [class]="dxSoloPrincipal() ? 'bg-primary-500' : 'bg-surface-300'"></span>
+                    {{ dxSoloPrincipal() ? 'Solo Dx Principal' : 'Todos los Diagnósticos' }}
+                </button>
+
+                <!-- Limit selector -->
+                <label for="dx-limit" class="sr-only">Límite de diagnósticos</label>
+                <select id="dx-limit"
+                    class="h-8 rounded-lg border border-surface-300 bg-white px-2 text-xs text-surface-700 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
+                    [ngModel]="dxLimite()" (ngModelChange)="dxLimite.set($event); loadDiagnosisMortality()">
+                    <option [ngValue]="10">10 resultados</option>
+                    <option [ngValue]="20">20 resultados</option>
+                    <option [ngValue]="50">50 resultados</option>
+                </select>
+            </div>
+        </div>
+
+        @if (loadingDiagnosis()) {
+        <div class="p-6 space-y-3" role="status" aria-label="Cargando diagnósticos">
+            @for (_ of skeletonRows; track $index) {
+            <div class="h-10 skeleton rounded-lg"></div>
+            }
+        </div>
+        } @else if (diagnosisMortality().length === 0) {
+        <div class="px-6 py-12 text-center">
+            <svg class="mx-auto h-10 w-10 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m6 4.125l2.25 2.25m0 0l2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <p class="mt-2 text-sm text-surface-500">No hay datos de diagnóstico disponibles.</p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="table-diagnosis-mortality">
+                <thead>
+                    <tr
+                        class="border-b border-surface-100 text-left text-xs font-semibold uppercase tracking-wider text-surface-500">
+                        <th class="px-6 py-3 w-10">#</th>
+                        <th class="px-6 py-3">Código ICD</th>
+                        <th class="px-6 py-3">Diagnóstico</th>
+                        <th class="px-6 py-3 text-right">Total Casos</th>
+                        <th class="px-6 py-3 text-right">Fallecidos</th>
+                        <th class="px-6 py-3 text-right">Tasa Mortalidad %</th>
+                        <th class="px-6 py-3 text-right">Promedio Días</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of diagnosisMortality(); track row.icd_code; let idx = $index) {
+                    <tr class="border-b border-surface-50 transition-colors hover:bg-surface-50/80"
+                        [class.bg-surface-50/40]="idx % 2 === 1">
+                        <td class="px-6 py-3 text-surface-400 tabular-nums">{{ idx + 1 }}</td>
+                        <td class="px-6 py-3">
+                            <span
+                                class="inline-flex rounded-md bg-surface-100 px-2 py-0.5 text-xs font-mono font-medium text-surface-700">
+                                {{ row.icd_code }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 font-medium text-surface-800 max-w-xs truncate" [title]="row.icd_title">{{
+                            row.icd_title }}</td>
+                        <td class="px-6 py-3 text-right tabular-nums">{{ row.total_casos }}</td>
+                        <td class="px-6 py-3 text-right tabular-nums">{{ row.casos_fallecidos }}</td>
+                        <td class="px-6 py-3 text-right">
+                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
+                                [class]="mortalityBadgeClass(row.tasa_mortalidad_pct)">
+                                {{ row.tasa_mortalidad_pct.toFixed(1) }}%
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 text-right tabular-nums">{{ row.promedio_dias_hospitalizacion.toFixed(1) }}
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+
+    <!-- ───── Avg Hospitalization ───── -->
+    <section class="rounded-2xl border border-surface-200/60 bg-white shadow-sm overflow-hidden"
+        aria-labelledby="hospitalization-heading">
+        <div
+            class="flex flex-col gap-3 border-b border-surface-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <h3 id="hospitalization-heading" class="text-base font-semibold text-surface-800">
+                Estancia Promedio por Diagnóstico
+            </h3>
+            <div class="flex items-center gap-3">
+                <label for="hosp-limit" class="sr-only">Límite de resultados</label>
+                <select id="hosp-limit"
+                    class="h-8 rounded-lg border border-surface-300 bg-white px-2 text-xs text-surface-700 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
+                    [ngModel]="hospLimite()" (ngModelChange)="hospLimite.set($event); loadAvgHospitalization()">
+                    <option [ngValue]="10">10 resultados</option>
+                    <option [ngValue]="20">20 resultados</option>
+                    <option [ngValue]="50">50 resultados</option>
+                </select>
+            </div>
+        </div>
+
+        @if (loadingHospitalization()) {
+        <div class="p-6 space-y-3" role="status" aria-label="Cargando estancia">
+            @for (_ of skeletonRows; track $index) {
+            <div class="h-10 skeleton rounded-lg"></div>
+            }
+        </div>
+        } @else if (avgHospitalization().length === 0) {
+        <div class="px-6 py-12 text-center">
+            <svg class="mx-auto h-10 w-10 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m6 4.125l2.25 2.25m0 0l2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <p class="mt-2 text-sm text-surface-500">No hay datos de estancia disponibles.</p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="table-avg-hospitalization">
+                <thead>
+                    <tr
+                        class="border-b border-surface-100 text-left text-xs font-semibold uppercase tracking-wider text-surface-500">
+                        <th class="px-6 py-3 w-10">#</th>
+                        <th class="px-6 py-3">Código ICD</th>
+                        <th class="px-6 py-3">Diagnóstico</th>
+                        <th class="px-6 py-3 text-right">Total Casos</th>
+                        <th class="px-6 py-3 text-right">Promedio Días</th>
+                        <th class="px-6 py-3 text-right">Mín Días</th>
+                        <th class="px-6 py-3 text-right">Máx Días</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of avgHospitalization(); track row.icd_code; let idx = $index) {
+                    <tr class="border-b border-surface-50 transition-colors hover:bg-surface-50/80"
+                        [class.bg-surface-50/40]="idx % 2 === 1">
+                        <td class="px-6 py-3 text-surface-400 tabular-nums">{{ idx + 1 }}</td>
+                        <td class="px-6 py-3">
+                            <span
+                                class="inline-flex rounded-md bg-surface-100 px-2 py-0.5 text-xs font-mono font-medium text-surface-700">
+                                {{ row.icd_code }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 font-medium text-surface-800 max-w-xs truncate" [title]="row.icd_title">{{
+                            row.icd_title }}</td>
+                        <td class="px-6 py-3 text-right tabular-nums">{{ row.total_casos }}</td>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <div class="h-2 w-20 rounded-full bg-primary-100 overflow-hidden">
+                                    <div class="h-full rounded-full bg-primary-500 transition-all duration-500"
+                                        [style.width.%]="hospBarWidth(row.promedio_dias)"></div>
+                                </div>
+                                <span class="tabular-nums min-w-[4ch] text-right">{{ row.promedio_dias.toFixed(1)
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-3 text-right tabular-nums text-surface-500">{{ row.min_dias }}</td>
+                        <td class="px-6 py-3 text-right tabular-nums text-surface-500">{{ row.max_dias }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+</div>

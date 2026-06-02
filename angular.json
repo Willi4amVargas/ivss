@@ -67,7 +67,8 @@
               "buildTarget": "frontend-v2:build:production"
             },
             "development": {
-              "buildTarget": "frontend-v2:build:development"
+              "buildTarget": "frontend-v2:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

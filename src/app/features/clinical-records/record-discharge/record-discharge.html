@@ -1,0 +1,138 @@
+<div class="max-w-3xl mx-auto animate-fade-in space-y-8 pb-12">
+
+    <!-- Header -->
+    <section>
+        <div class="flex items-center gap-3">
+            <button type="button"
+                class="p-2 -ml-2 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors"
+                (click)="goBack()">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+            </button>
+            <h2 class="text-2xl font-bold text-surface-900 tracking-tight">Registrar Egreso Hospitalario</h2>
+        </div>
+    </section>
+
+    @if (loadingRecord()) {
+    <div
+        class="bg-white rounded-2xl border-transparent p-8 flex flex-col items-center justify-center min-h-[300px]" style="box-shadow: var(--shadow-ambient);">
+        <svg class="animate-spin h-8 w-8 text-primary-500 mb-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+        </svg>
+        <p class="text-surface-500 text-sm">Cargando información clínica...</p>
+    </div>
+    } @else if (record()) {
+    <!-- Patient Info Card -->
+    <section class="bg-white rounded-2xl border-transparent overflow-hidden" style="box-shadow: var(--shadow-ambient);">
+        <div class="bg-surface-50 px-6 py-4 border-b border-surface-200 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-surface-900">Resumen del Ingreso</h3>
+            <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Activo
+            </span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <p class="text-xs font-medium text-surface-500 uppercase tracking-wider mb-1">Paciente</p>
+                <p class="text-base font-medium text-surface-900">{{ record()!.patient.apellidos }}, {{
+                    record()!.patient.nombres }}</p>
+                <p class="text-sm text-surface-600 mt-0.5">C.I: {{ record()!.patient.cedula }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-medium text-surface-500 uppercase tracking-wider mb-1">Fecha de Ingreso</p>
+                <p class="text-base font-medium text-surface-900">{{ record()!.fecha_ingreso | date:'dd/MM/yyyy HH:mm'
+                    }}</p>
+            </div>
+
+            <div class="md:col-span-2 border-t border-surface-100 pt-4">
+                <p class="text-xs font-medium text-surface-500 uppercase tracking-wider mb-2">Diagnósticos (ICD-11)</p>
+                <ul class="space-y-2">
+                    @for (dx of record()!.diagnoses; track dx.orden) {
+                    <li class="flex items-start gap-2 text-sm text-surface-800">
+                        <span
+                            class="inline-flex rounded bg-surface-100 px-1.5 py-0.5 text-[10px] font-mono font-medium text-surface-600 mt-0.5">
+                            {{ dx.icd_code }}
+                        </span>
+                        <span [class.font-semibold]="dx.orden === 1">{{ dx.icd_title }}</span>
+                    </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discharge Form -->
+    <section class="bg-white rounded-2xl border-transparent p-6" style="box-shadow: var(--shadow-ambient);">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+            <div class="space-y-1.5">
+                <label for="fecha_egreso" class="block text-sm font-medium text-surface-700">
+                    Fecha y Hora de Egreso <span class="text-red-500">*</span>
+                </label>
+                <input type="datetime-local" id="fecha_egreso" formControlName="fecha_egreso"
+                    class="block w-full max-w-md rounded-lg border-surface-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm px-3 py-2 border transition-colors"
+                    [class.border-red-300]="form.get('fecha_egreso')?.invalid && form.get('fecha_egreso')?.touched">
+                @if (form.get('fecha_egreso')?.errors?.['required'] && form.get('fecha_egreso')?.touched) {
+                <p class="text-xs text-red-600 animate-fade-in">La fecha de egreso es obligatoria.</p>
+                }
+                @if (dateError()) {
+                <p class="text-xs text-red-600 animate-fade-in">La fecha de egreso no puede ser anterior a la fecha de
+                    ingreso.</p>
+                }
+            </div>
+
+            <div class="pt-2">
+                <div class="flex items-start gap-3 bg-red-50/50 p-4 rounded-xl border border-red-100 transition-colors"
+                    [class.bg-red-50]="form.get('estatus_mortalidad')?.value">
+                    <div class="flex items-center h-5 mt-0.5">
+                        <input id="estatus_mortalidad" type="checkbox" formControlName="estatus_mortalidad"
+                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-red-300 rounded cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="estatus_mortalidad"
+                            class="text-sm font-bold text-red-900 cursor-pointer select-none block">
+                            Registrar Mortalidad Hospitalaria
+                        </label>
+                        <p class="text-xs text-red-700 mt-1">
+                            Marque esta casilla únicamente si el paciente falleció durante la estancia hospitalaria.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit actions -->
+            <div class="flex items-center justify-end gap-3 pt-6 border-t border-surface-200">
+                <button type="button"
+                    class="px-5 py-2.5 text-sm font-medium text-surface-700 bg-white border border-surface-300 rounded-lg hover:bg-surface-50 transition-colors"
+                    (click)="goBack()">
+                    Cancelar
+                </button>
+                <button type="submit"
+                    class="inline-flex items-center justify-center px-6 py-2.5 text-sm font-medium text-white border border-transparent rounded-lg shadow-sm bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    [disabled]="submitting()">
+                    @if (submitting()) {
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                    </svg>
+                    Procesando...
+                    } @else {
+                    Confirmar Egreso
+                    }
+                </button>
+            </div>
+
+        </form>
+    </section>
+    }
+</div>
